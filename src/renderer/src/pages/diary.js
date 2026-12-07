@@ -10,6 +10,11 @@ import { starsHTML, groupBy, getYear, createStarRating } from '../utils/helpers.
 import { confirmModal } from '../components/confirm-modal.js'
 import { showLogModal } from '../components/log-modal.js'
 
+function diaryIcon(paths) {
+  return `<svg class="diary-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`
+}
+
 export async function renderDiary(container) {
   container.innerHTML = `<div class="page-container"><div class="page-loader"><div class="spinner"></div></div></div>`
 
@@ -372,11 +377,19 @@ export async function renderDiary(container) {
               </div>
             </div>
             <div class="diary-icons">
-              ${entry.is_liked ? '<span class="is-liked" title="J\'aime">🧡</span>' : ''}
+              ${entry.is_liked ? `<span class="is-liked" role="img" aria-label="J’aime" title="J’aime">
+                ${diaryIcon('<path fill="currentColor" d="M20.8 4.7a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1 7.8 7.8 7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8Z"/>')}
+              </span>` : ''}
               ${entry.is_rewatch ? '<span class="is-rewatch" title="Re-visionnage">🔄</span>' : ''}
-              ${entry.review ? '<span class="has-review" title="Critique">💬</span>' : ''}
-              <button class="btn btn-ghost btn-sm diary-edit" data-entry-id="${entry.id}" title="Modifier">✏️</button>
-              <button class="btn btn-ghost btn-sm diary-delete" data-entry-id="${entry.id}" title="Supprimer">🗑</button>
+              ${entry.review ? `<span class="has-review" role="img" aria-label="Critique" title="Critique">
+                ${diaryIcon('<path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l1.5-3.5a8.5 8.5 0 1 1 15.5-5Z"/><path d="M9 10h7m-7 4h5"/>')}
+              </span>` : ''}
+              <button type="button" class="btn btn-ghost btn-sm diary-edit" data-entry-id="${entry.id}" aria-label="Modifier le visionnage" title="Modifier">
+                ${diaryIcon('<path d="m15 5 4 4M4 20l4-.8L20 7a2.8 2.8 0 0 0-4-4L4.8 15.8 4 20Z"/>')}
+              </button>
+              <button type="button" class="btn btn-ghost btn-sm diary-delete" data-entry-id="${entry.id}" aria-label="Supprimer le visionnage" title="Supprimer">
+                ${diaryIcon('<path d="M4 6h16M9 6V3h6v3m3 0-1 15H7L6 6m4 4v7m4-7v7"/>')}
+              </button>
             </div>
           </div>
         `

@@ -32,6 +32,14 @@ import { showLogModal } from '../components/log-modal.js'
 import { confirmModal } from '../components/confirm-modal.js'
 import { showPersonModal } from '../components/person-modal.js'
 
+function watchlistButtonContent(inWatchlist) {
+  const label = inWatchlist ? 'Retirer de la watchlist' : 'Ajouter à la watchlist'
+  const path = inWatchlist ? 'M5 12l4 4L19 6' : 'M12 5v14M5 12h14'
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>
+    <span>${label}</span>`
+}
+
 export async function renderSeriesDetail(container, params) {
   const { id } = params
   container.innerHTML = `<div class="page-container"><div class="page-loader"><div class="spinner"></div></div></div>`
@@ -120,17 +128,13 @@ export async function renderSeriesDetail(container, params) {
           </div>
 
           <div class="action-buttons" id="action-buttons">
-            <button class="action-btn" id="btn-log" title="Logger">
-              <span class="action-icon">📝</span>
-              <span class="action-label">Logger</span>
-            </button>
+            <button class="btn btn-primary" id="btn-log" type="button">Noter un visionnage</button>
             <button class="action-btn ${isLiked ? 'active btn-like' : ''}" id="btn-like" title="J'aime">
               <span class="action-icon">${isLiked ? '🧡' : '🤍'}</span>
               <span class="action-label">J'aime</span>
             </button>
-            <button class="action-btn ${inWatchlist ? 'active' : ''}" id="btn-watchlist" title="Watchlist">
-              <span class="action-icon">${inWatchlist ? '👁' : '👁‍🗨'}</span>
-              <span class="action-label">Watchlist</span>
+            <button type="button" class="btn btn-secondary watchlist-toggle ${inWatchlist ? 'active' : ''}" id="btn-watchlist">
+              ${watchlistButtonContent(inWatchlist)}
             </button>
           </div>
         </div>
@@ -332,19 +336,15 @@ export async function renderSeriesDetail(container, params) {
     // ── Log modal (Create) ──
     document.getElementById('btn-log').addEventListener('click', () => {
       if (!session) {
-        toast.error('Connectez-vous pour logger')
+        toast.error('Connectez-vous pour noter un visionnage')
         return
       }
-
-      // Pre-fill with the most recent diary entry if one exists
-      const existingEntry = diaryEntries.length > 0 ? diaryEntries[0] : null
 
       showLogModal({
         userId: session.user.id,
         tmdbId: series.id,
         seriesName: series.name,
         posterPath: series.poster_path,
-        entry: existingEntry,
         onSave: () => renderSeriesDetail(container, { id })
       })
     })
@@ -420,28 +420,29 @@ export async function renderSeriesDetail(container, params) {
     })
 
     // ── Watchlist toggle ──
-    document.getElementById('btn-watchlist').addEventListener('click', async () => {
+    document.getElementById('btn-watchlist').addEventListener('click', async (event) => {
       if (!session) {
         toast.error('Connectez-vous pour utiliser la watchlist')
         return
       }
-      const btn = document.getElementById('btn-watchlist')
+      const btn = event.currentTarget
+      btn.disabled = true
       try {
         if (inWatchlist) {
           await removeFromWatchlist(session.user.id, series.id)
           inWatchlist = false
-          btn.classList.remove('active')
-          btn.querySelector('.action-icon').textContent = '👁‍🗨'
-          toast.success('Retirée de la watchlist')
+          toast.info('Série retirée de la watchlist')
         } else {
           await addToWatchlist(session.user.id, series)
           inWatchlist = true
-          btn.classList.add('active')
-          btn.querySelector('.action-icon').textContent = '👁'
-          toast.success('Ajoutée à la watchlist')
+          toast.success('Série ajoutée à la watchlist')
         }
+        btn.classList.toggle('active', inWatchlist)
+        btn.innerHTML = watchlistButtonContent(inWatchlist)
       } catch (err) {
         toast.error('Erreur watchlist: ' + err.message)
+      } finally {
+        btn.disabled = false
       }
     })
 

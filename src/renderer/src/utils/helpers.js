@@ -119,6 +119,8 @@ export function createStarRating(container, currentRating = 0, onChange = null) 
     updateStars(container, currentRating)
   })
 
+  return (value) => updateStars(container, value)
+
   function updateStars(cont, rating, isHover = false) {
     const stars = cont.querySelectorAll('.star')
     stars.forEach((s, idx) => {

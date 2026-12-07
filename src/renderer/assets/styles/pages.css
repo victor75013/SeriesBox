@@ -77,6 +77,128 @@
 }
 
 /* ── Home Page ── */
+#btn-log {
+  align-self: center;
+  text-transform: none;
+  letter-spacing: normal;
+  transition: background-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.watchlist-toggle,
+.watchlist-remove {
+  text-transform: none;
+  letter-spacing: normal;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.watchlist-toggle svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.watchlist-toggle.active {
+  color: var(--accent-green);
+  border-color: var(--accent-green);
+}
+
+.watchlist-remove {
+  width: 100%;
+  margin-top: var(--space-xs);
+}
+
+.watchlist-remove:hover,
+.watchlist-toggle.active:hover {
+  color: var(--accent-red);
+  border-color: var(--accent-red);
+  background: var(--accent-red-dim);
+}
+
+.watchlist-toggle:disabled,
+.watchlist-remove:disabled {
+  cursor: wait;
+}
+
+.watchlist-toggle:focus-visible,
+.watchlist-remove:focus-visible,
+#btn-log:focus-visible,
+.watchlist-tabs button:focus-visible,
+.calendar-episode-card:focus-visible {
+  outline: 2px solid var(--accent-green);
+  outline-offset: -2px;
+}
+
+#btn-log:focus-visible {
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #btn-log {
+    transition: none;
+  }
+}
+
+.watchlist-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-base);
+  margin-bottom: var(--space-lg);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.calendar-release-group {
+  display: grid;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-xl);
+}
+
+.calendar-episode-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  min-height: 4.5rem;
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+}
+
+.calendar-episode-card:hover {
+  border-color: var(--accent-green);
+  color: var(--text-primary);
+}
+
+.calendar-episode-card img {
+  width: 2.5rem;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+}
+
+.calendar-episode-info {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.calendar-episode-info span,
+.calendar-episode-meta small {
+  display: block;
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.calendar-episode-meta {
+  text-align: right;
+  font-size: var(--font-size-sm);
+}
+
+.calendar-release-status {
+  margin-bottom: var(--space-base);
+  color: var(--text-secondary);
+}
+
 .hero-section {
   position: relative;
   height: 450px;
@@ -853,7 +975,6 @@
 .diary-icons {
   display: flex;
   align-items: center;
-  gap: var(--space-sm);
   color: var(--text-muted);
   font-size: var(--font-size-sm);
 }
@@ -863,7 +984,36 @@
 }
 
 .diary-icons .is-liked {
-  color: #ff8000;
+  color: var(--accent-orange);
+}
+
+.diary-icon {
+  display: block;
+  width: 1rem;
+  height: 1rem;
+}
+
+.diary-icons > :is(span, button) {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+}
+
+.diary-icons button:has(.diary-icon) {
+  transition: none;
+}
+
+.diary-icons button:has(.diary-icon):focus-visible {
+  outline: 2px solid var(--accent-green);
+  outline-offset: 2px;
+}
+
+.diary-icons .diary-delete:hover {
+  color: var(--accent-red);
 }
 
 .diary-icons .is-rewatch {

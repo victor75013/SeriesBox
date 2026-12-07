@@ -24,9 +24,9 @@ class ToastManager {
     const toast = document.createElement('div')
     toast.className = `toast toast-${type}`
     toast.innerHTML = `
-      <span class="toast-icon">${icons[type] || icons.info}</span>
-      <span class="toast-message">${message}</span>
-      <button class="toast-close">✕</button>
+      <span class="toast-icon" aria-hidden="true">${icons[type] || icons.info}</span>
+      <span class="toast-message" role="${type === 'error' ? 'alert' : 'status'}"></span>
+      <button type="button" class="toast-close" aria-label="Fermer la notification">✕</button>
     `
 
     toast.querySelector('.toast-close').addEventListener('click', () => {
@@ -34,6 +34,7 @@ class ToastManager {
     })
 
     this.container.appendChild(toast)
+    toast.querySelector('.toast-message').textContent = message
 
     // Auto remove
     setTimeout(() => this._remove(toast), duration)
