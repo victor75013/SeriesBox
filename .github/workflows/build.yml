@@ -25,10 +25,20 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build and Publish Windows App
-        run: npm run build && npx electron-builder --win --publish always
+      - name: Build Windows App
+        run: npm run build && npx electron-builder --win --publish never
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RENDERER_VITE_SUPABASE_URL: ${{ secrets.RENDERER_VITE_SUPABASE_URL }}
           RENDERER_VITE_SUPABASE_ANON_KEY: ${{ secrets.RENDERER_VITE_SUPABASE_ANON_KEY }}
           RENDERER_VITE_TMDB_API_KEY: ${{ secrets.RENDERER_VITE_TMDB_API_KEY }}
+
+      - name: Publish Windows App
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $tag = "v$version"
+          if ($tag -ne $env:GITHUB_REF_NAME) { throw "Tag and package version differ" }
+          $installer = "dist/seriesbox-$version-setup.exe"
+          gh release create $tag --verify-tag --title "SeriesBox $version" --generate-notes --latest $installer "$installer.blockmap" dist/latest.yml
